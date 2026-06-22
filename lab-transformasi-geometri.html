@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Maya - Transformasi Geometri | Fase F</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2236;
+    --border: #1e2d4a;
+    --accent: #3b82f6;
+    --accent2: #8b5cf6;
+    --accent3: #06b6d4;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --grid: #1a2236;
+    --font: 'Space Grotesk', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+  }
+
+  .app {
+    display: flex; flex-direction: column;
+    width: 100vw; height: 100vh;
+    overflow: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px;
+    height: 52px;
+    background: linear-gradient(90deg, #0a0e1a 0%, #111827 40%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+  .header::after {
+    content:'';
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo-text { font-size: 13px; font-weight: 600; color: var(--text); }
+  .logo-sub { font-size: 10px; color: var(--muted); font-family: var(--mono); }
+
+  .header-center {
+    text-align: center;
+  }
+  .header-title { font-size: 15px; font-weight: 700; letter-spacing: 0.05em; color: #fff; }
+  .header-badge {
+    display: inline-block; padding: 1px 8px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 20px; font-size: 9px; font-weight: 600;
+    letter-spacing: 0.1em; color: #fff; margin-top: 1px;
+  }
+
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .btn-sound {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 14px; transition: all .2s; color: var(--text);
+  }
+  .btn-sound:hover { border-color: var(--accent); background: rgba(59,130,246,0.15); }
+
+  /* TABS */
+  .tabs {
+    display: flex; align-items: center;
+    padding: 0 20px;
+    height: 42px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    gap: 4px;
+  }
+  .tab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px; font-weight: 500;
+    color: var(--muted);
+    transition: all .2s;
+    border: 1px solid transparent;
+    display: flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); background: var(--surface2); }
+  .tab.active {
+    color: #fff;
+    background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(139,92,246,0.2));
+    border-color: var(--accent);
+  }
+  .tab-icon { font-size: 13px; }
+
+  /* CONTENT */
+  .content {
+    flex: 1; overflow: hidden;
+    position: relative;
+  }
+
+  .panel {
+    position: absolute; inset: 0;
+    display: none; overflow: hidden;
+  }
+  .panel.active { display: flex; }
+
+  /* ── TEORI ── */
+  .teori-panel {
+    flex-direction: column;
+    padding: 16px 20px;
+    overflow-y: auto;
+    gap: 12px;
+  }
+  .teori-panel::-webkit-scrollbar { width: 4px; }
+  .teori-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .teori-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .teori-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all .25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .teori-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--card-color, var(--accent));
+    opacity: 0; transition: opacity .2s;
+  }
+  .teori-card:hover::before { opacity: 1; }
+  .teori-card:hover { border-color: var(--card-color, var(--accent)); transform: translateY(-2px); }
+  .teori-card.selected { border-color: var(--card-color, var(--accent)); background: var(--surface2); }
+  .teori-card.selected::before { opacity: 1; }
+
+  .tc-icon { font-size: 28px; margin-bottom: 8px; }
+  .tc-name { font-size: 13px; font-weight: 700; color: #fff; }
+  .tc-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .teori-detail {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    flex: 1;
+  }
+  .td-title { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .td-def {
+    background: rgba(59,130,246,0.08);
+    border-left: 3px solid var(--accent);
+    padding: 8px 12px;
+    border-radius: 0 6px 6px 0;
+    font-size: 12px; line-height: 1.6; color: var(--text);
+    margin-bottom: 10px;
+  }
+  .td-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .td-section { }
+  .td-section h4 { font-size: 11px; font-weight: 700; color: var(--accent3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+  .td-section ul { list-style: none; }
+  .td-section li {
+    font-size: 11px; color: var(--text); padding: 3px 0;
+    padding-left: 14px; position: relative; line-height: 1.5;
+  }
+  .td-section li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-size: 10px; }
+  .formula-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--gold);
+    line-height: 1.8;
+  }
+
+  /* ── PROSEDUR ── */
+  .prosedur-panel {
+    flex-direction: column;
+    padding: 14px 20px;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .prosedur-header {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .prosedur-header h2 { font-size: 15px; font-weight: 700; color: #fff; }
+  .prosedur-steps {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+    flex: 1;
+  }
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+    transition: all .25s;
+  }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff;
+  }
+  .step-icon { font-size: 24px; }
+  .step-title { font-size: 12px; font-weight: 700; color: #fff; }
+  .step-desc { font-size: 10px; color: var(--muted); line-height: 1.6; }
+  .step-tips {
+    margin-top: auto;
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 6px; padding: 6px 8px;
+    font-size: 9px; color: var(--green); line-height: 1.5;
+  }
+
+  .safety-bar {
+    display: flex; gap: 8px; align-items: center;
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 8px; padding: 8px 12px;
+    flex-shrink: 0;
+  }
+  .safety-bar span { font-size: 11px; color: var(--gold); }
+
+  /* ── SIMULASI ── */
+  .sim-panel {
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .sim-controls {
+    width: 230px; flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+    padding: 12px;
+    gap: 10px;
+  }
+  .sim-controls::-webkit-scrollbar { width: 3px; }
+  .sim-controls::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .ctrl-section h4 {
+    font-size: 9px; font-weight: 700;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .transform-btns {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+  }
+  .tbtn {
+    padding: 8px 4px; border-radius: 7px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    cursor: pointer; transition: all .2s;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-family: var(--font); color: var(--muted); font-size: 10px; font-weight: 600;
+  }
+  .tbtn .t-icon { font-size: 18px; }
+  .tbtn:hover { border-color: var(--accent); color: var(--accent); }
+  .tbtn.active {
+    background: linear-gradient(135deg, rgba(59,130,246,0.25), rgba(139,92,246,0.25));
+    border-color: var(--accent); color: #fff;
+  }
+
+  .slider-row { margin-bottom: 8px; }
+  .slider-label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10px; color: var(--muted); margin-bottom: 4px;
+  }
+  .slider-val { color: var(--accent); font-family: var(--mono); font-weight: 600; }
+  input[type=range] {
+    width: 100%; height: 4px;
+    -webkit-appearance: none;
+    background: var(--border); border-radius: 2px; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    cursor: pointer;
+  }
+
+  .coord-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    margin-bottom: 6px;
+  }
+  .coord-input-wrap { display: flex; flex-direction: column; gap: 3px; }
+  .coord-input-wrap label { font-size: 9px; color: var(--muted); text-transform: uppercase; }
+  .coord-input {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 5px;
+    padding: 5px 8px; color: var(--text); font-family: var(--mono); font-size: 11px;
+    width: 100%;
+  }
+  .coord-input:focus { outline: none; border-color: var(--accent); }
+
+  .btn-apply {
+    width: 100%; padding: 9px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 7px;
+    color: #fff; font-size: 11px; font-weight: 700;
+    cursor: pointer; transition: all .2s; font-family: var(--font);
+  }
+  .btn-apply:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  .btn-reset {
+    width: 100%; padding: 7px;
+    background: transparent;
+    border: 1px solid var(--red);
+    border-radius: 7px;
+    color: var(--red); font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: all .2s; font-family: var(--font);
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .btn-reset:hover { background: rgba(239,68,68,0.1); }
+
+  .result-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px; padding: 8px;
+    font-family: var(--mono); font-size: 10px;
+    color: var(--green); line-height: 1.8;
+    min-height: 60px;
+  }
+
+  /* Canvas Area */
+  .sim-canvas-area {
+    flex: 1; display: flex; flex-direction: column;
+    background: var(--bg);
+    position: relative;
+  }
+  .canvas-toolbar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .canvas-toolbar span { font-size: 11px; color: var(--muted); }
+  .axis-toggle, .grid-toggle {
+    padding: 4px 10px; border-radius: 5px;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); font-size: 10px; cursor: pointer; font-family: var(--font);
+    transition: all .2s;
+  }
+  .axis-toggle.on, .grid-toggle.on { border-color: var(--accent3); color: var(--accent3); }
+
+  canvas#simCanvas {
+    flex: 1; width: 100%; display: block;
+    cursor: crosshair;
+  }
+
+  /* ── LKPD ── */
+  .lkpd-panel {
+    flex-direction: column;
+    padding: 14px 20px;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .lkpd-header {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .lkpd-header h2 { font-size: 15px; font-weight: 700; color: #fff; }
+  .lkpd-meta { display: flex; gap: 8px; }
+  .meta-chip {
+    padding: 3px 10px; border-radius: 20px;
+    background: var(--surface2); border: 1px solid var(--border);
+    font-size: 9px; color: var(--muted); font-family: var(--mono);
+  }
+
+  .lkpd-body {
+    flex: 1; display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .lkpd-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+    overflow: hidden;
+  }
+  .lkpd-card h3 { font-size: 12px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; }
+  .lkpd-q {
+    font-size: 11px; color: var(--text); line-height: 1.6;
+  }
+  .lkpd-input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px;
+    color: var(--text); font-size: 11px; font-family: var(--font);
+    resize: none; flex: 1;
+    transition: border-color .2s;
+  }
+  .lkpd-input:focus { outline: none; border-color: var(--accent); }
+  .lkpd-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  .lkpd-table th {
+    background: var(--surface2); padding: 5px 8px;
+    border: 1px solid var(--border); color: var(--accent3);
+    text-align: left; font-size: 9px; text-transform: uppercase;
+  }
+  .lkpd-table td {
+    padding: 4px 6px;
+    border: 1px solid var(--border);
+  }
+  .lkpd-table td input {
+    width: 100%; background: transparent; border: none;
+    color: var(--text); font-size: 10px; font-family: var(--mono);
+    padding: 2px;
+  }
+  .lkpd-table td input:focus { outline: none; color: var(--accent); }
+  .lkpd-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+  .btn-check {
+    padding: 7px 16px; border-radius: 7px;
+    background: linear-gradient(135deg, var(--green), #059669);
+    border: none; color: #fff; font-size: 11px; font-weight: 700;
+    cursor: pointer; font-family: var(--font); align-self: flex-start;
+    transition: all .2s;
+  }
+  .btn-check:hover { opacity: 0.85; }
+  .score-display {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 10px;
+    font-size: 11px; color: var(--green); font-family: var(--mono);
+    display: none;
+  }
+  .score-display.show { display: block; }
+
+  /* ── PENGEMBANG ── */
+  .dev-panel {
+    flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px;
+    gap: 16px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(59,130,246,0.08), transparent 70%);
+    overflow-y: auto;
+  }
+  .dev-hero { text-align: center; }
+  .dev-avatar {
+    width: 70px; height: 70px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; margin: 0 auto 10px;
+    box-shadow: 0 0 30px rgba(59,130,246,0.3);
+  }
+  .dev-name { font-size: 18px; font-weight: 700; color: #fff; }
+  .dev-role { font-size: 11px; color: var(--accent3); margin-top: 2px; }
+
+  .dev-cards {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    width: 100%; max-width: 700px;
+  }
+  .dev-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px;
+  }
+  .dev-card h4 { font-size: 10px; font-weight: 700; color: var(--accent3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .dev-card p { font-size: 11px; color: var(--text); line-height: 1.6; }
+  .dev-tag {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; border-radius: 20px; margin: 2px;
+    background: var(--surface2); border: 1px solid var(--border);
+    font-size: 9px; color: var(--muted);
+  }
+
+  .dev-bottom { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .dev-stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 16px;
+    text-align: center;
+  }
+  .dev-stat .num { font-size: 20px; font-weight: 700; color: var(--accent); font-family: var(--mono); }
+  .dev-stat .label { font-size: 9px; color: var(--muted); }
+
+  /* Notification */
+  .notif {
+    position: fixed; top: 60px; right: 16px;
+    background: var(--surface2); border: 1px solid var(--accent);
+    border-radius: 8px; padding: 8px 14px;
+    font-size: 11px; color: var(--text);
+    z-index: 100; opacity: 0; transform: translateX(20px);
+    transition: all .3s; pointer-events: none;
+  }
+  .notif.show { opacity: 1; transform: translateX(0); }
+
+  /* Scrollbar global */
+  .teori-panel::-webkit-scrollbar { width: 4px; }
+  .sim-controls::-webkit-scrollbar { width: 3px; }
+  .dev-panel::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* Animate canvas shapes */
+  @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.5} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">📐</div>
+      <div>
+        <div class="logo-text">Lab Maya Matematika</div>
+        <div class="logo-sub">SMA · Fase F · Kelas XII</div>
+      </div>
+    </div>
+    <div class="header-center">
+      <div class="header-title">TRANSFORMASI GEOMETRI</div>
+      <div class="header-badge">INTERACTIVE LAB</div>
+    </div>
+    <div class="header-right">
+      <button class="btn-sound" id="btnSound" title="Toggle Suara" onclick="toggleSound()">🔊</button>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('teori',this)"><span class="tab-icon">📚</span> Teori</div>
+    <div class="tab" onclick="switchTab('prosedur',this)"><span class="tab-icon">📋</span> Prosedur</div>
+    <div class="tab" onclick="switchTab('simulasi',this)"><span class="tab-icon">🔬</span> Simulasi</div>
+    <div class="tab" onclick="switchTab('lkpd',this)"><span class="tab-icon">✏️</span> LKPD</div>
+    <div class="tab" onclick="switchTab('pengembang',this)"><span class="tab-icon">👨‍💻</span> Pengembang</div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- TEORI -->
+    <div class="panel teori-panel active" id="panel-teori">
+      <div class="teori-grid">
+        <div class="teori-card" style="--card-color:#3b82f6" onclick="selectTeori('translasi',this)">
+          <div class="tc-icon">↗️</div>
+          <div class="tc-name">Translasi</div>
+          <div class="tc-sub">Pergeseran titik/bangun</div>
+        </div>
+        <div class="teori-card" style="--card-color:#8b5cf6" onclick="selectTeori('refleksi',this)">
+          <div class="tc-icon">🪞</div>
+          <div class="tc-name">Refleksi</div>
+          <div class="tc-sub">Pencerminan bangun</div>
+        </div>
+        <div class="teori-card" style="--card-color:#06b6d4" onclick="selectTeori('rotasi',this)">
+          <div class="tc-icon">🔄</div>
+          <div class="tc-name">Rotasi</div>
+          <div class="tc-sub">Pemutaran bangun</div>
+        </div>
+        <div class="teori-card" style="--card-color:#f59e0b" onclick="selectTeori('dilatasi',this)">
+          <div class="tc-icon">🔍</div>
+          <div class="tc-name">Dilatasi</div>
+          <div class="tc-sub">Perbesaran/perkecilan</div>
+        </div>
+      </div>
+
+      <div class="teori-detail" id="teoriDetail">
+        <div style="text-align:center; color:var(--muted); padding: 30px 0; font-size:13px;">
+          👆 Pilih jenis transformasi di atas untuk melihat teori lengkap
+        </div>
+      </div>
+    </div>
+
+    <!-- PROSEDUR -->
+    <div class="panel prosedur-panel" id="panel-prosedur">
+      <div class="prosedur-header">
+        <div style="font-size:18px">📋</div>
+        <h2>Prosedur Penggunaan Lab Maya</h2>
+      </div>
+      <div class="prosedur-steps">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-icon">📖</div>
+          <div class="step-title">Pelajari Teori</div>
+          <div class="step-desc">Buka tab Teori dan pelajari keempat jenis transformasi geometri: translasi, refleksi, rotasi, dan dilatasi. Pahami definisi dan rumus masing-masing.</div>
+          <div class="step-tips">💡 Klik setiap kartu teori untuk melihat rumus lengkap dan contoh soal.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-icon">🎮</div>
+          <div class="step-title">Eksplorasi Simulasi</div>
+          <div class="step-desc">Masuk ke tab Simulasi. Pilih jenis transformasi yang ingin dipelajari menggunakan tombol di panel kiri. Atur parameter seperti sudut, jarak, atau faktor skala.</div>
+          <div class="step-tips">💡 Tombol Reset akan mengembalikan semua pengaturan ke posisi awal.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-icon">🔧</div>
+          <div class="step-title">Atur Parameter</div>
+          <div class="step-desc">Masukkan koordinat titik awal pada input X dan Y. Geser slider untuk mengubah nilai transformasi. Perhatikan perubahan yang terjadi pada kanvas secara real-time.</div>
+          <div class="step-tips">💡 Nilai koordinat ditampilkan secara otomatis di panel hasil.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <div class="step-icon">👁️</div>
+          <div class="step-title">Amati Hasil</div>
+          <div class="step-desc">Perhatikan perubahan posisi, bentuk, dan ukuran bangun pada kanvas. Bandingkan bangun asli (biru) dengan bayangan (merah/ungu). Catat koordinat hasilnya.</div>
+          <div class="step-tips">💡 Aktifkan Grid dan Sumbu untuk referensi yang lebih jelas.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">5</div>
+          <div class="step-icon">✏️</div>
+          <div class="step-title">Kerjakan LKPD</div>
+          <div class="step-desc">Buka tab LKPD dan jawab pertanyaan berdasarkan hasil pengamatan dari simulasi. Isi tabel koordinat dan tuliskan kesimpulan pada kolom yang tersedia.</div>
+          <div class="step-tips">💡 Klik "Periksa Jawaban" untuk mendapatkan nilai otomatis.</div>
+        </div>
+      </div>
+      <div class="safety-bar">
+        <span>⚠️</span>
+        <span><strong>Catatan Penggunaan:</strong> Lab ini dirancang untuk perangkat layar lebar (laptop/PC). Pastikan JavaScript aktif di browser Anda. Gunakan browser Chrome/Firefox terbaru untuk pengalaman terbaik. Simpan hasil kerja LKPD sebelum menutup halaman.</span>
+      </div>
+    </div>
+
+    <!-- SIMULASI -->
+    <div class="panel sim-panel" id="panel-simulasi">
+      <!-- Controls -->
+      <div class="sim-controls">
+        <div class="ctrl-section">
+          <h4>🎯 Jenis Transformasi</h4>
+          <div class="transform-btns">
+            <button class="tbtn active" id="btn-translasi" onclick="setTransform('translasi')">
+              <span class="t-icon">↗️</span>Translasi
+            </button>
+            <button class="tbtn" id="btn-refleksi" onclick="setTransform('refleksi')">
+              <span class="t-icon">🪞</span>Refleksi
+            </button>
+            <button class="tbtn" id="btn-rotasi" onclick="setTransform('rotasi')">
+              <span class="t-icon">🔄</span>Rotasi
+            </button>
+            <button class="tbtn" id="btn-dilatasi" onclick="setTransform('dilatasi')">
+              <span class="t-icon">🔍</span>Dilatasi
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <h4>📍 Titik Asal (P)</h4>
+          <div class="coord-row">
+            <div class="coord-input-wrap">
+              <label>X</label>
+              <input type="number" class="coord-input" id="ptX" value="3" min="-8" max="8" onchange="updateSim()">
+            </div>
+            <div class="coord-input-wrap">
+              <label>Y</label>
+              <input type="number" class="coord-input" id="ptY" value="2" min="-8" max="8" onchange="updateSim()">
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-section" id="paramSection">
+          <!-- Dynamic params inserted by JS -->
+        </div>
+
+        <button class="btn-apply" onclick="applyTransform()">▶ Terapkan Transformasi</button>
+        <button class="btn-reset" onclick="resetSim()">↺ Reset Semua</button>
+
+        <div class="ctrl-section">
+          <h4>📊 Hasil</h4>
+          <div class="result-box" id="resultBox">Pilih transformasi dan klik Terapkan...</div>
+        </div>
+      </div>
+
+      <!-- Canvas -->
+      <div class="sim-canvas-area">
+        <div class="canvas-toolbar">
+          <button class="grid-toggle on" id="gridToggle" onclick="toggleGrid()">Grid</button>
+          <button class="axis-toggle on" id="axisToggle" onclick="toggleAxis()">Sumbu XY</button>
+          <span id="canvasInfo">Klik "Terapkan" untuk melihat transformasi</span>
+        </div>
+        <canvas id="simCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- LKPD -->
+    <div class="panel lkpd-panel" id="panel-lkpd">
+      <div class="lkpd-header">
+        <h2>✏️ Lembar Kerja Peserta Didik</h2>
+        <div class="lkpd-meta">
+          <span class="meta-chip">Fase F · Kelas XII</span>
+          <span class="meta-chip">Transformasi Geometri</span>
+          <span class="meta-chip" id="lkpdTime">⏱ 00:00</span>
+        </div>
+      </div>
+
+      <div class="lkpd-body">
+        <!-- Pertanyaan 1 -->
+        <div class="lkpd-card">
+          <h3>🔵 Aktivitas 1 — Translasi</h3>
+          <div class="lkpd-q">Titik A(2, 3) ditranslasi oleh T(a, b) = (4, -1). Tentukan koordinat bayangan A' dan jelaskan mengapa sifat translasi mempertahankan bentuk dan ukuran bangun!</div>
+          <textarea class="lkpd-input" id="lkpd1" placeholder="Tulis jawaban dan penjelasanmu di sini..."></textarea>
+          <button class="btn-check" onclick="checkLKPD(1)">✓ Periksa</button>
+          <div class="score-display" id="score1"></div>
+        </div>
+
+        <!-- Pertanyaan 2 -->
+        <div class="lkpd-card">
+          <h3>🔴 Aktivitas 2 — Tabel Refleksi</h3>
+          <div class="lkpd-q">Lengkapi tabel bayangan titik terhadap sumbu-x dan sumbu-y:</div>
+          <table class="lkpd-table">
+            <tr>
+              <th>Titik Asal</th>
+              <th>Refleksi sb-x (y → -y)</th>
+              <th>Refleksi sb-y (x → -x)</th>
+            </tr>
+            <tr>
+              <td>A(3, 4)</td>
+              <td><input type="text" id="ref1a" placeholder="(x', y')"></td>
+              <td><input type="text" id="ref1b" placeholder="(x', y')"></td>
+            </tr>
+            <tr>
+              <td>B(-2, 5)</td>
+              <td><input type="text" id="ref2a" placeholder="(x', y')"></td>
+              <td><input type="text" id="ref2b" placeholder="(x', y')"></td>
+            </tr>
+            <tr>
+              <td>C(0, -3)</td>
+              <td><input type="text" id="ref3a" placeholder="(x', y')"></td>
+              <td><input type="text" id="ref3b" placeholder="(x', y')"></td>
+            </tr>
+          </table>
+          <button class="btn-check" onclick="checkLKPD(2)">✓ Periksa</button>
+          <div class="score-display" id="score2"></div>
+        </div>
+
+        <!-- Pertanyaan 3 -->
+        <div class="lkpd-card">
+          <h3>🟡 Aktivitas 3 — Rotasi 90°</h3>
+          <div class="lkpd-q">Segitiga P(1,2), Q(3,2), R(2,4) dirotasi 90° berlawanan arah jarum jam terhadap pusat O(0,0). Tentukan koordinat bayangan P', Q', R' dan gambarkan hasilnya di simulasi!</div>
+          <textarea class="lkpd-input" id="lkpd3" placeholder="P'=... Q'=... R'=...&#10;Rumus: (x,y) → (-y, x)&#10;Tuliskan langkah perhitunganmu..."></textarea>
+          <button class="btn-check" onclick="checkLKPD(3)">✓ Periksa</button>
+          <div class="score-display" id="score3"></div>
+        </div>
+
+        <!-- Pertanyaan 4 -->
+        <div class="lkpd-card">
+          <h3>🟢 Aktivitas 4 — Dilatasi & Kesimpulan</h3>
+          <div class="lkpd-q">Titik M(4, 6) didilatasi dengan pusat O(0,0) dan faktor skala k = ½. Tentukan koordinat M'. Kemudian tuliskan kesimpulanmu: apa perbedaan utama dilatasi dengan tiga transformasi lainnya?</div>
+          <textarea class="lkpd-input" id="lkpd4" placeholder="M' = k × M = ½ × (4, 6) = ...&#10;&#10;Kesimpulan:&#10;Dilatasi berbeda karena..."></textarea>
+          <button class="btn-check" onclick="checkLKPD(4)">✓ Periksa</button>
+          <div class="score-display" id="score4"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PENGEMBANG -->
+    <div class="panel dev-panel" id="panel-pengembang">
+      <div class="dev-hero">
+        <div class="dev-avatar">👨‍🏫</div>
+        <div class="dev-name">Tim Pengembang Lab Maya</div>
+        <div class="dev-role">Matematika · SMA Fase F · 2024/2025</div>
+      </div>
+
+      <div class="dev-cards">
+        <div class="dev-card">
+          <h4>📌 Identitas Media</h4>
+          <p><strong style="color:#fff">Nama:</strong> Lab Maya Transformasi Geometri<br>
+          <strong style="color:#fff">Jenis:</strong> Virtual Interactive Lab<br>
+          <strong style="color:#fff">Mata Pelajaran:</strong> Matematika<br>
+          <strong style="color:#fff">Kelas / Fase:</strong> XII / Fase F<br>
+          <strong style="color:#fff">Versi:</strong> 1.0.0</p>
+        </div>
+        <div class="dev-card">
+          <h4>🎯 Kompetensi Dasar</h4>
+          <p>Peserta didik mampu menjelaskan sifat-sifat transformasi geometri (translasi, refleksi, rotasi, dilatasi) dan menerapkannya untuk menyelesaikan masalah kontekstual.</p>
+        </div>
+        <div class="dev-card">
+          <h4>🛠️ Teknologi</h4>
+          <div>
+            <span class="dev-tag">HTML5 Canvas</span>
+            <span class="dev-tag">Vanilla JS</span>
+            <span class="dev-tag">CSS3</span>
+            <span class="dev-tag">Web Audio API</span>
+            <span class="dev-tag">Responsive 16:9</span>
+          </div>
+        </div>
+        <div class="dev-card">
+          <h4>📚 Referensi</h4>
+          <p>Kemendikbudristek (2022). Buku Teks Matematika SMA Fase F. Jakarta: Kemdikbud.<br><br>
+          Kurikulum Merdeka: CP Matematika SMA, Elemen Geometri.</p>
+        </div>
+        <div class="dev-card">
+          <h4>📝 Cara Penggunaan</h4>
+          <p>Lab ini digunakan secara <strong style="color:#fff">individual maupun kelompok</strong>. Eksplorasi simulasi secara mandiri, kemudian kerjakan LKPD. Cocok untuk PJJ maupun tatap muka.</p>
+        </div>
+        <div class="dev-card">
+          <h4>⚙️ Spesifikasi Minimum</h4>
+          <p>Browser: Chrome 90+ / Firefox 88+<br>
+          Resolusi: 1280×720 (16:9)<br>
+          RAM: 4 GB<br>
+          JavaScript: <strong style="color:var(--green)">Wajib Aktif</strong></p>
+        </div>
+      </div>
+
+      <div class="dev-bottom">
+        <div class="dev-stat"><div class="num">4</div><div class="label">Topik Transformasi</div></div>
+        <div class="dev-stat"><div class="num">5</div><div class="label">Tab Interaktif</div></div>
+        <div class="dev-stat"><div class="num">4</div><div class="label">Soal LKPD</div></div>
+        <div class="dev-stat"><div class="num">∞</div><div class="label">Eksperimen Simulasi</div></div>
+      </div>
+    </div>
+
+  </div><!-- .content -->
+</div><!-- .app -->
+
+<div class="notif" id="notif"></div>
+
+<script>
+// ════════════════════════════════════════
+// SOUND ENGINE
+// ════════════════════════════════════════
+let soundEnabled = true;
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(freq, dur, type='sine', vol=0.15) {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + dur);
+  } catch(e){}
+}
+
+function playClick() { playTone(880, 0.08, 'square', 0.1); }
+function playSuccess() {
+  [523,659,784].forEach((f,i)=>setTimeout(()=>playTone(f,0.2,'sine',0.12),i*80));
+}
+function playError() { playTone(220, 0.3, 'sawtooth', 0.08); }
+function playTransform() {
+  [440,554,659,880].forEach((f,i)=>setTimeout(()=>playTone(f,0.15,'sine',0.1),i*60));
+}
+function playTab() { playTone(660, 0.1, 'triangle', 0.12); }
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('btnSound').textContent = soundEnabled ? '🔊' : '🔇';
+  showNotif(soundEnabled ? '🔊 Suara Aktif' : '🔇 Suara Nonaktif');
+}
+
+// ════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════
+function switchTab(name, el) {
+  playTab();
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+  if (name==='simulasi') setTimeout(resizeCanvas, 50);
+}
+
+// ════════════════════════════════════════
+// TEORI
+// ════════════════════════════════════════
+const teoriData = {
+  translasi: {
+    title: '↗️ Translasi (Pergeseran)',
+    def: 'Translasi adalah transformasi yang memindahkan setiap titik pada bidang dengan jarak dan arah yang sama. Bangun yang ditranslasi tidak berubah bentuk, ukuran, maupun orientasinya.',
+    rumus: `Titik P(x, y) ditranslasi oleh T(a, b):
+P' = (x + a, y + b)
+
+Matriks: [x'] = [x] + [a]
+         [y']   [y]   [b]`,
+    props: ['Bangun sejajar dengan aslinya','Jarak antar titik tetap','Sudut tetap','Luas tetap','Orientasi tetap (searah)'],
+    contoh: ['P(2,3) → T(4,-1) → P\'(6,2)','Q(-1,5) → T(3,2) → Q\'(2,7)','R(0,0) → T(-2,4) → R\'(-2,4)'],
+  },
+  refleksi: {
+    title: '🪞 Refleksi (Pencerminan)',
+    def: 'Refleksi adalah transformasi yang mencerminkan setiap titik terhadap suatu garis (sumbu cermin). Bayangan berada pada jarak yang sama dengan aslinya terhadap sumbu cermin.',
+    rumus: `Terhadap sumbu-x:  (x, y) → (x, -y)
+Terhadap sumbu-y:  (x, y) → (-x, y)
+Terhadap y = x:   (x, y) → (y, x)
+Terhadap y = -x:  (x, y) → (-y, -x)
+Terhadap titik O: (x, y) → (-x, -y)`,
+    props: ['Jarak ke cermin sama','Bentuk dan ukuran tetap','Orientasi berbalik (seperti cermin)','Bangun isometri','Titik di sumbu cermin tetap'],
+    contoh: ['A(3,4) sb-x → A\'(3,-4)','B(-2,5) sb-y → B\'(2,5)','C(1,3) y=x → C\'(3,1)'],
+  },
+  rotasi: {
+    title: '🔄 Rotasi (Pemutaran)',
+    def: 'Rotasi adalah transformasi yang memutar setiap titik terhadap suatu pusat rotasi dengan sudut tertentu. Arah positif (+) adalah berlawanan arah jarum jam.',
+    rumus: `Rotasi α° terhadap O(0,0):
+x' = x·cos α - y·sin α
+y' = x·sin α + y·cos α
+
+90° CCW:  (x,y) → (-y, x)
+90° CW:   (x,y) → (y, -x)
+180°:     (x,y) → (-x, -y)
+270° CCW: (x,y) → (y, -x)`,
+    props: ['Jarak ke pusat rotasi tetap','Bentuk dan ukuran tetap','Sudut rotasi sama untuk semua titik','Bangun isometri','Orientasi berubah sesuai arah putaran'],
+    contoh: ['P(3,0) rotasi 90° CCW → P\'(0,3)','Q(0,4) rotasi 90° CW → Q\'(4,0)','R(2,3) rotasi 180° → R\'(-2,-3)'],
+  },
+  dilatasi: {
+    title: '🔍 Dilatasi (Perbesaran)',
+    def: 'Dilatasi adalah transformasi yang memperbesar atau memperkecil bangun dengan faktor skala k terhadap suatu pusat dilatasi. Jika |k|>1 maka diperbesar, jika |k|<1 maka diperkecil.',
+    rumus: `Dilatasi [O, k] pada titik P(x, y):
+P' = (k·x, k·y)
+
+Dilatasi [A(a,b), k]:
+x' = a + k·(x - a)
+y' = b + k·(y - b)
+
+k > 1 : Perbesaran (diperbesar)
+0 < k < 1 : Perkecilan (diperkecil)
+k < 0 : Perbesaran + Refleksi`,
+    props: ['Bentuk tetap (sebangun)','Ukuran berubah sesuai |k|','Orientasi tetap jika k > 0','Orientasi berbalik jika k < 0','Jarak proporsional terhadap k'],
+    contoh: ['M(3,4) dilatasi [O,2] → M\'(6,8)','N(6,9) dilatasi [O,⅓] → N\'(2,3)','P(2,1) dilatasi [O,-1] → P\'(-2,-1)'],
+  },
+};
+
+function selectTeori(key, el) {
+  playClick();
+  document.querySelectorAll('.teori-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  const d = teoriData[key];
+  document.getElementById('teoriDetail').innerHTML = `
+    <div class="td-title">${d.title}</div>
+    <div class="td-def">${d.def}</div>
+    <div class="td-grid">
+      <div class="td-section">
+        <h4>📐 Rumus & Matriks</h4>
+        <div class="formula-box">${d.rumus}</div>
+      </div>
+      <div class="td-section">
+        <h4>✅ Sifat-Sifat</h4>
+        <ul>${d.props.map(p=>`<li>${p}</li>`).join('')}</ul>
+        <h4 style="margin-top:8px">📝 Contoh</h4>
+        <ul>${d.contoh.map(c=>`<li style="color:var(--gold)">${c}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `;
+}
+
+// ════════════════════════════════════════
+// SIMULASI ENGINE
+// ════════════════════════════════════════
+let canvas, ctx;
+let showGrid = true, showAxis = true;
+let currentTransform = 'translasi';
+let simResult = null;
+
+const paramConfigs = {
+  translasi: `
+    <div class="slider-row">
+      <div class="slider-label"><span>Geser X (a)</span><span class="slider-val" id="vTa">3</span></div>
+      <input type="range" id="sTa" min="-8" max="8" value="3" oninput="document.getElementById('vTa').textContent=this.value">
+    </div>
+    <div class="slider-row">
+      <div class="slider-label"><span>Geser Y (b)</span><span class="slider-val" id="vTb">2</span></div>
+      <input type="range" id="sTb" min="-8" max="8" value="2" oninput="document.getElementById('vTb').textContent=this.value">
+    </div>`,
+  refleksi: `
+    <div class="slider-row">
+      <div class="slider-label"><span>Sumbu Cermin</span></div>
+      <select id="sRef" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px;color:var(--text);font-family:var(--font);font-size:11px;">
+        <option value="x">Sumbu-x</option>
+        <option value="y">Sumbu-y</option>
+        <option value="yx">Garis y = x</option>
+        <option value="ynx">Garis y = -x</option>
+        <option value="o">Titik Asal O</option>
+      </select>
+    </div>`,
+  rotasi: `
+    <div class="slider-row">
+      <div class="slider-label"><span>Sudut (°)</span><span class="slider-val" id="vRot">90</span></div>
+      <input type="range" id="sRot" min="-360" max="360" value="90" step="15" oninput="document.getElementById('vRot').textContent=this.value">
+    </div>
+    <div class="slider-row" style="display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)">
+      <input type="checkbox" id="cCCW" checked> <label for="cCCW">Berlawanan jarum jam (CCW)</label>
+    </div>`,
+  dilatasi: `
+    <div class="slider-row">
+      <div class="slider-label"><span>Faktor Skala (k)</span><span class="slider-val" id="vDk">2</span></div>
+      <input type="range" id="sDk" min="-4" max="4" value="2" step="0.5" oninput="document.getElementById('vDk').textContent=this.value">
+    </div>`,
+};
+
+function setTransform(t) {
+  playClick();
+  currentTransform = t;
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('btn-'+t).classList.add('active');
+  document.getElementById('paramSection').innerHTML =
+    `<h4>⚙️ Parameter ${t.charAt(0).toUpperCase()+t.slice(1)}</h4>` + paramConfigs[t];
+  simResult = null;
+  document.getElementById('resultBox').textContent = 'Atur parameter dan klik Terapkan...';
+  drawCanvas();
+}
+
+function applyTransform() {
+  playTransform();
+  const px = parseFloat(document.getElementById('ptX').value) || 0;
+  const py = parseFloat(document.getElementById('ptY').value) || 0;
+  let rx, ry, desc = '';
+
+  switch(currentTransform) {
+    case 'translasi': {
+      const a = parseFloat(document.getElementById('sTa')?.value) || 0;
+      const b = parseFloat(document.getElementById('sTb')?.value) || 0;
+      rx = px + a; ry = py + b;
+      desc = `T(${a}, ${b})\nP(${px}, ${py}) → P'(${rx}, ${ry})\n\nFormula: (x+${a}, y+${b})`;
+      break;
+    }
+    case 'refleksi': {
+      const axis = document.getElementById('sRef')?.value || 'x';
+      const axisLabels = {x:'sumbu-x',y:'sumbu-y',yx:'y = x',ynx:'y = -x',o:'Titik O'};
+      if(axis==='x'){rx=px;ry=-py;}
+      else if(axis==='y'){rx=-px;ry=py;}
+      else if(axis==='yx'){rx=py;ry=px;}
+      else if(axis==='ynx'){rx=-py;ry=-px;}
+      else {rx=-px;ry=-py;}
+      desc = `Refleksi terhadap ${axisLabels[axis]}\nP(${px}, ${py}) → P'(${rx}, ${ry})`;
+      break;
+    }
+    case 'rotasi': {
+      let angle = parseFloat(document.getElementById('sRot')?.value) || 90;
+      const ccw = document.getElementById('cCCW')?.checked !== false;
+      if (!ccw) angle = -angle;
+      const rad = angle * Math.PI / 180;
+      rx = Math.round((px * Math.cos(rad) - py * Math.sin(rad)) * 100) / 100;
+      ry = Math.round((px * Math.sin(rad) + py * Math.cos(rad)) * 100) / 100;
+      desc = `Rotasi ${angle}° ${ccw?'CCW':'CW'}\nP(${px}, ${py}) → P'(${rx}, ${ry})`;
+      break;
+    }
+    case 'dilatasi': {
+      const k = parseFloat(document.getElementById('sDk')?.value) || 2;
+      rx = Math.round(k * px * 100) / 100;
+      ry = Math.round(k * py * 100) / 100;
+      desc = `Dilatasi [O, k=${k}]\nP(${px}, ${py}) → P'(${rx}, ${ry})\n\nFaktor: ${k > 1 ? 'Diperbesar' : k < -1 ? 'Diperbesar+Balik' : k < 0 ? 'Diperkecil+Balik' : 'Diperkecil'}`;
+      break;
+    }
+  }
+
+  simResult = {px, py, rx, ry};
+  document.getElementById('resultBox').textContent = desc;
+  document.getElementById('canvasInfo').textContent = `P(${px},${py}) → P'(${rx},${ry})`;
+  drawCanvas();
+}
+
+function resetSim() {
+  playClick();
+  document.getElementById('ptX').value = 3;
+  document.getElementById('ptY').value = 2;
+  simResult = null;
+  document.getElementById('resultBox').textContent = 'Pilih transformasi dan klik Terapkan...';
+  document.getElementById('canvasInfo').textContent = 'Klik "Terapkan" untuk melihat transformasi';
+  setTransform(currentTransform);
+  drawCanvas();
+  showNotif('🔄 Simulasi direset');
+}
+
+function toggleGrid() {
+  showGrid = !showGrid;
+  const btn = document.getElementById('gridToggle');
+  btn.classList.toggle('on', showGrid);
+  drawCanvas();
+}
+function toggleAxis() {
+  showAxis = !showAxis;
+  const btn = document.getElementById('axisToggle');
+  btn.classList.toggle('on', showAxis);
+  drawCanvas();
+}
+
+function resizeCanvas() {
+  const area = document.querySelector('.sim-canvas-area');
+  if (!area) return;
+  canvas = document.getElementById('simCanvas');
+  const tb = area.querySelector('.canvas-toolbar');
+  const tw = area.offsetWidth;
+  const th = area.offsetHeight - (tb ? tb.offsetHeight : 0);
+  canvas.width = tw; canvas.height = th;
+  ctx = canvas.getContext('2d');
+  drawCanvas();
+}
+
+function drawCanvas() {
+  if (!canvas || !ctx) return;
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2;
+  const unit = Math.min(W, H) / 18;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = '#0a0e1a';
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  if (showGrid) {
+    ctx.strokeStyle = '#1a2236';
+    ctx.lineWidth = 1;
+    for (let i = -10; i <= 10; i++) {
+      ctx.beginPath();
+      ctx.moveTo(cx + i * unit, 0); ctx.lineTo(cx + i * unit, H);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, cy + i * unit); ctx.lineTo(W, cy + i * unit);
+      ctx.stroke();
+    }
+  }
+
+  // Axes
+  if (showAxis) {
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+
+    // Arrow heads
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.moveTo(W-5, cy); ctx.lineTo(W-12, cy-4); ctx.lineTo(W-12, cy+4); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx, 5); ctx.lineTo(cx-4, 12); ctx.lineTo(cx+4, 12); ctx.fill();
+
+    // Labels
+    ctx.fillStyle = '#64748b';
+    ctx.font = `bold ${Math.max(10,unit*0.55)}px JetBrains Mono`;
+    ctx.textAlign = 'center';
+    for (let i = -8; i <= 8; i++) {
+      if (i === 0) continue;
+      if (Math.abs(i) <= 8) {
+        ctx.fillText(i, cx + i * unit, cy + 14);
+        ctx.fillText(-i, cx + 5, cy + i * unit + 4);
+      }
+    }
+    ctx.fillStyle = '#94a3b8'; ctx.font = `bold ${unit*0.7}px Space Grotesk`;
+    ctx.fillText('x', W - 16, cy - 8);
+    ctx.fillText('y', cx + 10, 16);
+    ctx.fillText('O', cx + 7, cy + 14);
+  }
+
+  // Draw triangle around the point
+  function drawShape(ox, oy, color, alpha, label) {
+    const s = unit * 0.8;
+    const pts = [
+      [ox * unit + cx, cy - oy * unit],
+      [ox * unit + cx + s, cy - (oy - 1.2) * unit],
+      [ox * unit + cx - s, cy - (oy - 1.2) * unit],
+    ];
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    pts.slice(1).forEach(p => ctx.lineTo(p[0], p[1]));
+    ctx.closePath();
+    ctx.fillStyle = color + '33';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Point dot
+    ctx.beginPath();
+    ctx.arc(ox * unit + cx, cy - oy * unit, 5, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    // Label
+    ctx.fillStyle = '#fff';
+    ctx.font = `bold ${unit * 0.65}px Space Grotesk`;
+    ctx.textAlign = 'left';
+    ctx.fillText(`${label}(${ox}, ${oy})`, ox * unit + cx + 8, cy - oy * unit - 8);
+  }
+
+  // Draw original
+  const px = parseFloat(document.getElementById('ptX')?.value) || 3;
+  const py = parseFloat(document.getElementById('ptY')?.value) || 2;
+  drawShape(px, py, '#3b82f6', 0.9, 'P');
+
+  // Draw result if exists
+  if (simResult) {
+    // Dashed line from P to P'
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = '#8b5cf6';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(simResult.px * unit + cx, cy - simResult.py * unit);
+    ctx.lineTo(simResult.rx * unit + cx, cy - simResult.ry * unit);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    drawShape(simResult.rx, simResult.ry, '#f59e0b', 0.9, "P'");
+  }
+
+  // Reflection axis hint
+  if (simResult && currentTransform === 'refleksi') {
+    const axis = document.getElementById('sRef')?.value || 'x';
+    ctx.strokeStyle = '#06b6d4';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([8, 4]);
+    ctx.beginPath();
+    if (axis==='x') { ctx.moveTo(0, cy); ctx.lineTo(W, cy); }
+    else if (axis==='y') { ctx.moveTo(cx, 0); ctx.lineTo(cx, H); }
+    else if (axis==='yx') { ctx.moveTo(cx - 8*unit, cy + 8*unit); ctx.lineTo(cx + 8*unit, cy - 8*unit); }
+    else if (axis==='ynx') { ctx.moveTo(cx - 8*unit, cy - 8*unit); ctx.lineTo(cx + 8*unit, cy + 8*unit); }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+// ════════════════════════════════════════
+// LKPD CHECK
+// ════════════════════════════════════════
+let lkpdTimer = 0;
+let lkpdInterval = setInterval(()=>{
+  lkpdTimer++;
+  const m = Math.floor(lkpdTimer/60).toString().padStart(2,'0');
+  const s = (lkpdTimer%60).toString().padStart(2,'0');
+  const el = document.getElementById('lkpdTime');
+  if(el) el.textContent = `⏱ ${m}:${s}`;
+}, 1000);
+
+const lkpdAnswers = {
+  1: { keywords: ['6','2','bentuk','ukuran','tetap','isometri','sejajar'], minMatch: 3 },
+  3: { keywords: ['-2','1','-2','3','-4','2','(-2,1)','(-2,3)','(-4,2)'], minMatch: 3 },
+  4: { keywords: ['2','3','(2,3)','ukuran','skala','berubah','sebangun','berbeda'], minMatch: 2 },
+};
+
+const refAnswers = {
+  ref1a:'(3,-4)', ref1b:'(-3,4)',
+  ref2a:'(-2,-5)', ref2b:'(2,5)',
+  ref3a:'(0,3)', ref3b:'(0,-3)',
+};
+
+function checkLKPD(n) {
+  playClick();
+  let score = 0; let msg = '';
+
+  if (n === 1) {
+    const ans = (document.getElementById('lkpd1')?.value || '').toLowerCase();
+    const matched = lkpdAnswers[1].keywords.filter(k => ans.includes(k.toLowerCase())).length;
+    score = Math.min(100, Math.round((matched / lkpdAnswers[1].minMatch) * 70));
+    if (ans.length > 30) score = Math.min(score + 30, 100);
+    msg = score >= 70 ? `✅ Skor: ${score}/100 — Jawaban tepat!` : `⚠️ Skor: ${score}/100 — Tambahkan: koordinat A'(6,2) dan penjelasan isometri.`;
+  }
+  else if (n === 2) {
+    let correct = 0, total = 6;
+    Object.entries(refAnswers).forEach(([id, expected]) => {
+      const val = (document.getElementById(id)?.value || '').replace(/\s/g,'');
+      const exp = expected.replace(/\s/g,'');
+      if (val === exp) correct++;
+    });
+    score = Math.round((correct / total) * 100);
+    msg = `${score >= 70 ? '✅' : '⚠️'} Benar ${correct}/${total} — Skor: ${score}/100`;
+  }
+  else if (n === 3) {
+    const ans = (document.getElementById('lkpd3')?.value || '').toLowerCase();
+    const kw = lkpdAnswers[3].keywords;
+    const matched = kw.filter(k => ans.includes(k.toLowerCase())).length;
+    score = Math.min(100, Math.round((matched / lkpdAnswers[3].minMatch) * 80));
+    if (ans.length > 20) score = Math.min(score + 20, 100);
+    msg = score >= 70 ? `✅ Skor: ${score}/100` : `⚠️ Skor: ${score}/100 — Harus ada P'(-2,1), Q'(-2,3), R'(-4,2)`;
+  }
+  else if (n === 4) {
+    const ans = (document.getElementById('lkpd4')?.value || '').toLowerCase();
+    const kw = lkpdAnswers[4].keywords;
+    const matched = kw.filter(k => ans.includes(k)).length;
+    score = Math.min(100, Math.round((matched / lkpdAnswers[4].minMatch) * 70) + (ans.length > 50 ? 30 : 0));
+    msg = score >= 70 ? `✅ Skor: ${score}/100 — Kesimpulan bagus!` : `⚠️ Skor: ${score}/100 — M'=(2,3), dan dilatasi mengubah ukuran.`;
+  }
+
+  const el = document.getElementById(`score${n}`);
+  el.textContent = msg;
+  el.classList.add('show');
+  el.style.color = score >= 70 ? 'var(--green)' : 'var(--gold)';
+  if (score >= 70) playSuccess(); else playError();
+}
+
+// ════════════════════════════════════════
+// NOTIFICATIONS
+// ════════════════════════════════════════
+let notifTimeout;
+function showNotif(msg) {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(notifTimeout);
+  notifTimeout = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+window.addEventListener('load', () => {
+  // Init simulasi
+  setTransform('translasi');
+  setTimeout(() => {
+    resizeCanvas();
+    drawCanvas();
+  }, 100);
+  window.addEventListener('resize', resizeCanvas);
+  showNotif('🎉 Lab Maya siap digunakan!');
+  // Welcome sound
+  setTimeout(() => playTone(523, 0.2, 'sine', 0.08), 300);
+  setTimeout(() => playTone(659, 0.2, 'sine', 0.08), 500);
+  setTimeout(() => playTone(784, 0.3, 'sine', 0.1), 700);
+});
+</script>
+</body>
+</html>
